@@ -9,7 +9,7 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/d79-di
 // 50 instances on the same tier. minPoolSize is 0 so idle instances hold nothing open;
 // with maxIdleTimeMS below, a quiet deployment settles back to zero connections.
 // Override via env when running on a tier that can afford more.
-const MAX_POOL_SIZE = Number(process.env.MONGODB_MAX_POOL_SIZE) || 10;
+const MAX_POOL_SIZE = Number(process.env.MONGODB_MAX_POOL_SIZE) || 5; // Cluster0 is shared by several D79 apps
 const MIN_POOL_SIZE = Number(process.env.MONGODB_MIN_POOL_SIZE) || 0;
 
 // Mongoose connection for app logic
@@ -41,6 +41,8 @@ async function connectDB(retries = 3) {
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
+      // appName labels these connections in Atlas.
+      appName: 'd79-directory-app',
       serverSelectionTimeoutMS: 10000, // 10 second timeout (increased)
       socketTimeoutMS: 45000, // 45 second socket timeout
       maxPoolSize: MAX_POOL_SIZE,
